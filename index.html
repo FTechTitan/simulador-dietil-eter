@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>Simulador dietil éter · Procesos Industriales II · USM</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.css" />
+</head>
+<body>
+  <div id="root"><p style="font-family:Arial;padding:2em">Cargando el simulador (la primera vez tarda unos 20 segundos)…</p></div>
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.js";
+    mount(
+      {
+        requirements: ["openpyxl", "altair"],
+        entrypoint: "app.py",
+        files: {
+          "app.py": { url: "./app.py" },
+          "modelo.py": { url: "./modelo.py" },
+          "Certamen3-Simulador-Eter.xlsx": { url: "./Certamen3-Simulador-Eter.xlsx" },
+        },
+      },
+      document.getElementById("root"),
+    );
+  </script>
+</body>
+</html>
