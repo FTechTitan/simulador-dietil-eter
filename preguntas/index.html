@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudia Procesos Industriales II · Preguntas de alternativas</title>
+<style>
+:root{--navy:#0F172A;--azul:#1E3A8A;--cel:#0EA5E9;--ok:#10B981;--mal:#EF4444;--gris:#64748B;--fondo:#F1F5F9}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--fondo);color:var(--navy)}
+.hero{background:linear-gradient(120deg,#0F172A 0%,#1E3A8A 55%,#0EA5E9 100%);color:#fff;padding:48px 24px 90px;text-align:center}
+.hero h1{font-size:clamp(1.8rem,4vw,2.8rem);margin:0 0 10px}
+.hero p{color:#CBD5E1;max-width:720px;margin:0 auto;font-size:1.05rem;line-height:1.5}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 18px;min-width:120px}
+.stat b{display:block;font-size:1.6rem}.stat span{font-size:.8rem;color:#E2E8F0}
+main{max-width:1100px;margin:-60px auto 40px;padding:0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.tema{background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(15,23,42,.08);cursor:pointer;transition:.15s;border:2px solid transparent;position:relative;overflow:hidden}
+.tema:hover{transform:translateY(-3px);border-color:var(--c)}
+.tema .ic{font-size:2rem}.tema h3{margin:8px 0 4px;font-size:1.05rem}.tema small{color:var(--gris)}
+.tema .barra{height:8px;background:#E2E8F0;border-radius:99px;margin-top:12px;overflow:hidden}
+.tema .barra i{display:block;height:100%;background:var(--c);border-radius:99px}
+.acciones{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+button{font:inherit;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;font-weight:600}
+.prim{background:var(--navy);color:#fff}.sec{background:#fff;color:var(--navy);box-shadow:0 2px 10px rgba(15,23,42,.1)}
+.prim:hover{background:#1E293B}
+#quiz{display:none;max-width:820px;margin:0 auto}
+.card{background:#fff;border-radius:20px;padding:26px;box-shadow:0 10px 30px rgba(15,23,42,.1)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.chip{background:var(--c);color:#fff;border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700}
+.prog{flex:1;height:10px;background:#E2E8F0;border-radius:99px;overflow:hidden;min-width:120px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--cel),#6366F1);transition:.3s}
+.preg{font-size:1.2rem;font-weight:700;line-height:1.45;margin:6px 0 18px}
+.op{display:block;width:100%;text-align:left;background:#F8FAFC;border:2px solid #E2E8F0;border-radius:14px;padding:14px 16px;margin:10px 0;font-weight:500;color:var(--navy)}
+.op:hover:not(:disabled){border-color:#94A3B8;background:#fff}
+.op .l{display:inline-block;width:28px;height:28px;border-radius:50%;background:#E2E8F0;text-align:center;line-height:28px;margin-right:10px;font-weight:800}
+.op.ok{border-color:var(--ok);background:#ECFDF5}.op.ok .l{background:var(--ok);color:#fff}
+.op.mal{border-color:var(--mal);background:#FEF2F2}.op.mal .l{background:var(--mal);color:#fff}
+.exp{display:none;margin-top:16px;padding:16px;border-radius:14px;background:#EFF6FF;border-left:5px solid #3B82F6;line-height:1.5}
+.exp .f{display:block;margin-top:8px;color:var(--gris);font-size:.85rem}
+.nav{display:flex;justify-content:space-between;margin-top:18px;gap:10px}
+#fin{display:none;text-align:center}
+.anillo{width:170px;height:170px;border-radius:50%;margin:10px auto 16px;display:grid;place-items:center;font-size:2.4rem;font-weight:800}
+.anillo span{background:#fff;width:130px;height:130px;border-radius:50%;display:grid;place-items:center}
+.aviso{max-width:820px;margin:24px auto 0;color:var(--gris);font-size:.85rem;text-align:center;line-height:1.5}
+kbd{background:#E2E8F0;border-radius:6px;padding:1px 6px;font-size:.8rem}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>🏭 Procesos Industriales II — preguntas de alternativas</h1>
+  <p>Practica los procesos de las exposiciones, los balances de masa y energía y los simuladores. Cada respuesta trae su explicación y la fuente del material de clase.</p>
+  <div class="stats">
+    <div class="stat"><b id="sTot">0</b><span>preguntas</span></div>
+    <div class="stat"><b id="sDom">0</b><span>dominadas</span></div>
+    <div class="stat"><b id="sPct">0 %</b><span>avance</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="inicio">
+    <div class="grid" id="temas"></div>
+    <div class="acciones">
+      <button class="prim" onclick="empezar('todas')">🎲 Mezclar todas</button>
+      <button class="sec" onclick="empezar('falladas')">🔁 Repasar las que he fallado</button>
+      <button class="sec" onclick="empezar('rapida')">⚡ Prueba rápida (15)</button>
+      <button class="sec" onclick="if(confirmarReinicio())reiniciar()">↺ Reiniciar progreso</button>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="card">
+      <div class="top"><span class="chip" id="qTema"></span><div class="prog"><i id="qProg"></i></div><b id="qNum"></b></div>
+      <div class="preg" id="qTexto"></div>
+      <div id="qOps"></div>
+      <div class="exp" id="qExp"></div>
+      <div class="nav">
+        <button class="sec" onclick="volver()">← Temas</button>
+        <button class="prim" id="qSig" onclick="siguiente()" disabled>Siguiente →</button>
+      </div>
+    </div>
+    <p class="aviso">Atajos: <kbd>A</kbd>–<kbd>D</kbd> para responder, <kbd>Enter</kbd> para seguir.</p>
+  </section>
+
+  <section id="fin">
+    <div class="card">
+      <h2>Resultado</h2>
+      <div class="anillo" id="fAnillo"><span id="fPct"></span></div>
+      <p id="fTxt"></p>
+      <div class="acciones">
+        <button class="prim" onclick="empezar(modo, temaSel)">Otra vuelta</button>
+        <button class="sec" onclick="empezar('falladas')">Repasar falladas</button>
+        <button class="sec" onclick="volver()">Temas</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="aviso">Preguntas creadas para practicar a partir del material de Aula del ramo (exposiciones, guías y ejercicios resueltos). No son preguntas del profesor ni un temario confirmado. Las cifras de las exposiciones son de su contexto y no se verificaron como normativa vigente.</p>
+</main>
+
+<script>
+const TEMAS = {
+  cobre:   {n:"Minería del cobre", ic:"⛏️", c:"#B45309"},
+  agua:    {n:"Agua potable", ic:"💧", c:"#0284C7"},
+  alim:    {n:"Alimentos y bebidas", ic:"🍒", c:"#DC2626"},
+  mat:     {n:"Materiales y manufactura", ic:"🧱", c:"#7C3AED"},
+  ener:    {n:"Energía y petróleo", ic:"⚡", c:"#CA8A04"},
+  tec:     {n:"Tecnología, datos e IA", ic:"🤖", c:"#0891B2"},
+  bal:     {n:"Balances de masa y energía", ic:"🧮", c:"#059669"},
+  sim:     {n:"Simuladores y reciclo", ic:"🖥️", c:"#4F46E5"},
+};
+
+// [tema, pregunta, [alternativas], índice correcto, explicación, fuente]
+const P = [
+// ---- COBRE ----
+["cobre","En Minera Centinela, ¿cuál es la secuencia de la ruta de SULFUROS?",["Chancado → lixiviación → SX → EW","Chancado → molienda → flotación → espesamiento/filtración → concentrado","Chancado → aglomeración → lixiviación → cátodos","Molienda → electroobtención → flotación → concentrado"],1,"Los sulfuros se concentran: se reduce tamaño, se flota y se retira agua. El producto es concentrado de cobre, no cátodos.","Minera Centinela, págs. 5–12"],
+["cobre","¿Cuál es el producto final de la ruta de ÓXIDOS (lixiviación–SX–EW) en el esquema de Centinela?",["Concentrado de cobre","Relave","Cátodos de cobre","Escoria"],2,"La electroobtención (EW) deposita cobre metálico: el producto son cátodos. Concentrado y cátodo son productos diferentes.","Minera Centinela, págs. 5–12"],
+["cobre","¿Qué hace la extracción por solventes (SX)?",["Disuelve el cobre desde el mineral","Deposita cobre metálico con corriente","Transfiere selectivamente el cobre entre fases y prepara el electrolito","Separa el mineral por adhesión a burbujas"],2,"Lixiviación disuelve, SX transfiere y purifica entre fases, EW deposita metal con corriente.","Minera Centinela"],
+["cobre","¿Por qué chancar y moler NO es lo mismo que aumentar la ley?",["Porque la molienda disuelve el cobre","Porque reducir tamaño libera el mineral, pero no lo separa selectivamente","Porque el chancado agrega ganga","Porque la ley solo cambia en el horno"],1,"Reducir tamaño libera mineral; la separación selectiva (flotación) es la que cambia la proporción de mineral valioso en una corriente.","Minera Centinela; práctica, preg. 2"],
+["cobre","En flotación, ¿qué mecanismo separa el mineral valioso de la ganga?",["Diferencia de densidad en un estanque","Adhesión selectiva de partículas a burbujas de aire, ayudada por reactivos","Disolución en ácido","Atracción magnética"],1,"Entran pulpa, aire y reactivos; las partículas valiosas se adhieren a burbujas y salen como concentrado; el resto es relave.","Minera Centinela"],
+["cobre","Una molienda demasiado gruesa puede dificultar la concentración porque…",["Consume demasiada agua","Deja mineral valioso sin liberar de la ganga","Aumenta la ley del relave a cero","Impide la lixiviación de óxidos"],1,"Si el mineral no queda liberado, no puede separarse aunque la flotación funcione bien.","Práctica, preg. 4"],
+["cobre","En Lomas Bayas, ¿para qué sirve la aglomeración con ácido/cloruro?",["Para fundir el mineral","Para adherir finos y favorecer la permeabilidad de la pila","Para producir cátodos directamente","Para separar por densidad"],1,"Aglomerar pega los finos y mejora la permeabilidad para que la solución de riego percole bien.","Lixiviación de sulfuros Lomas Bayas, págs. 5–13"],
+["cobre","¿Qué es la pasivación en la lixiviación de sulfuros?",["Una capa superficial que limita el acceso de reactivos al mineral","El lavado final de los cátodos","La recirculación de la solución","El secado de la pila"],0,"La pasivación forma una barrera en la superficie; la exposición explica que el cloruro ayuda a romperla.","Lomas Bayas"],
+// ---- AGUA ----
+["agua","¿Cuál es el orden correcto en una planta de potabilización?",["Floculación → coagulación → sedimentación","Coagulación → floculación → sedimentación → filtración → desinfección","Sedimentación → coagulación → desinfección → filtración","Filtración → coagulación → floculación"],1,"Primero se desestabilizan coloides, luego crecen los flóculos y después se separan por gravedad; al final se filtra y desinfecta.","Potabilización Aguas Andinas, diap. 6–14"],
+["agua","¿Qué diferencia a la coagulación de la floculación?",["La coagulación es biológica y la floculación química","Coagulación: dosificación y mezcla rápida que desestabiliza coloides; floculación: agitación lenta para que crezcan los agregados","Son el mismo proceso con distinto nombre","La floculación ocurre después de la filtración"],1,"Mezcla rápida para desestabilizar; agitación lenta para agregar sin romper los flóculos.","Potabilización, diap. 8–12"],
+["agua","¿Por qué el agua transparente igual debe desinfectarse?",["Porque la transparencia aumenta el pH","Porque la ausencia de turbidez no garantiza ausencia de microorganismos","Porque la desinfección elimina el color","No es necesario si está transparente"],1,"Filtrar partículas y desinfectar son tareas distintas: el agua clara puede contener patógenos.","Potabilización; práctica, preg. 6"],
+["agua","¿Qué variable se controla para asegurar la desinfección en la red?",["Desinfectante residual","Temperatura del lodo","Granulometría de la arena","Ley del agua"],0,"Se controlan turbidez, pH, dosis y desinfectante residual.","Potabilización"],
+["agua","La exposición dice que pasar de 1,3 a 2,3 m³/s es «duplicar» la capacidad. ¿Qué es realmente?",["Exactamente el doble","Un aumento de aproximadamente 77 %","Un aumento de 230 %","Una reducción"],1,"(2,3 − 1,3)/1,3 ≈ 0,77: es un 77 % más, no el doble.","Registro de errores, Potabilización diap. 5"],
+// ---- ALIMENTOS ----
+["alim","En el packing de cerezas, ¿qué hace el hidroenfriado?",["Modifica la atmósfera del embalaje","Extrae el calor de campo con agua fría antes de embalar","Enfría las cajas ya paletizadas con aire forzado","Clasifica por color"],1,"El hidroenfriado saca el calor de campo; el prefrío usa aire forzado sobre cajas ya paletizadas.","Planta de cerezas, diap. 5–13"],
+["alim","¿El embalaje MAP reemplaza a la cadena de frío?",["Sí, MAP conserva por sí solo","No: modifica la atmósfera para conservar, pero no reemplaza el frío","Sí, si la fruta está calibrada","Solo en mercado interno"],1,"MAP ayuda a conservar; la temperatura de pulpa sigue siendo crítica.","Planta de cerezas"],
+["alim","Refrigerar la fruta…",["Recupera el daño de un golpe previo","Conserva la calidad, pero no recupera daños previos (un golpe puede aparecer luego como pitting)","Elimina la necesidad de seleccionar","Aumenta el calibre"],1,"El frío retrasa el deterioro; no revierte un daño mecánico.","Planta de cerezas"],
+["alim","En cerveza, ¿qué ocurre en la maceración?",["La levadura convierte azúcares en etanol","Hidrólisis enzimática del almidón de la malta para obtener azúcares","Se agrega el lúpulo","Se separa el CO₂"],1,"Macerar genera azúcares; fermentar (con levadura, después de enfriar) los transforma en etanol y CO₂.","Planta de cervezas, diap. 4–13"],
+["alim","¿Para qué sirve el Whirlpool en la cervecería?",["Fermentar el mosto","Retirar sedimentos del mosto después de la cocción","Carbonatar la cerveza","Moler la malta"],1,"El remolino concentra los sedimentos (trub) al centro para retirarlos antes de enfriar.","Planta de cervezas"],
+["alim","En el pisco, ¿qué produce el alcohol?",["La destilación","La fermentación de los azúcares del mosto","El reposo en guarda","La rebaja con agua"],1,"Fermentar crea el etanol; destilar solo separa y concentra una mezcla que ya lo contiene.","Vinos y pisco, págs. 5–13"],
+["alim","«Rebajar» el destilado de pisco significa…",["Destilar dos veces","Agregar agua de forma controlada para ajustar la graduación","Filtrar en frío","Mezclar con vino"],1,"Rebajar incorpora agua para llegar a la graduación deseada.","Vinos y pisco"],
+["alim","En la molienda de trigo, ¿para qué sirve el templado (acondicionamiento)?",["Para blanquear la harina","Para modificar el comportamiento mecánico y separar mejor endospermo y salvado","Para eliminar metales","Para fermentar el grano"],1,"Humedecer y reposar cambia cómo se fracturan salvado y endospermo en los rodillos.","Harina de trigo, diap. 3–14"],
+["alim","En la limpieza del trigo, ¿qué equipo retira partículas ferrosas?",["Tamices","Aspiradores","Imanes","Rodillos"],2,"Tamices separan por tamaño, aspiración por respuesta al aire, deschinadores por densidad e imanes los ferrosos.","Harina de trigo"],
+// ---- MATERIALES ----
+["mat","¿Qué ocurre en la calcinación del crudo de cemento?",["Se mezcla el clínker con yeso","CaCO₃ se descompone en CaO y CO₂","Se forma hormigón","Se enfría el clínker"],1,"La calcinación libera CO₂ químico; por eso usar electricidad renovable no elimina ese CO₂.","Producción de cemento, diap. 3–12"],
+["mat","¿Cuál es la relación correcta entre clínker, cemento y hormigón?",["Son sinónimos","Clínker: intermedio del horno; cemento: clínker molido con yeso y adiciones; hormigón: mezcla que usa cemento como aglomerante","El hormigón se produce en el horno","El cemento se produce antes que el clínker"],1,"Una planta de molienda puede recibir clínker externo y no necesita horno.","Cemento; práctica, preg. 10"],
+["mat","¿Toda planta de cemento necesita un horno?",["Sí, siempre","No: una planta de molienda puede recibir clínker externo","Solo si produce hormigón","Solo en Chile"],1,"La planta integrada fabrica clínker; la de molienda solo muele clínker con yeso y adiciones.","Cemento"],
+["mat","En reciclaje mecánico de plástico, ¿por qué se clasifica ANTES de moler y fundir?",["Para ahorrar agua","Para evitar mezclas incompatibles y contaminantes que luego son difíciles de separar y dañan equipos","Porque la extrusora clasifica sola","No importa el orden"],1,"Una vez fundido, separar polímeros mezclados es muy difícil.","Planta reciclaje plástico, págs. 3–14"],
+["mat","La separación por flotación de plásticos se basa en…",["Adhesión a burbujas, igual que en minería","Diferencia de densidad","Magnetismo","Punto de fusión"],1,"No confundir: en plásticos la flotación es por densidad; en minería, por adhesión selectiva a burbujas.","Reciclaje plástico"],
+["mat","En la banda de rodadura del neumático, ¿qué hace la extrusora?",["Vulcaniza el caucho","Transporta, comprime, acondiciona y da forma al compuesto a través de una boquilla","Mezcla el negro de humo","Corta el neumático terminado"],1,"La banda extruida aún no está vulcanizada: eso ocurre en etapas posteriores.","Proceso industrial (neumático), diap. 2–10"],
+["mat","En la soldadura aluminotérmica, ¿qué reacción entrega el calor?",["Combustión de gas","Reducción del óxido de hierro con aluminio","Arco eléctrico","Fusión del riel con resistencia"],1,"El aluminio reduce el óxido de hierro y libera calor; resultan metal fundido y escoria.","Soldadura aluminotérmica, diap. 4–13"],
+["mat","En la planta de lubricantes, ¿qué cumple el manifold?",["Mezclar aditivos con calor","Distribuir el producto desde los estanques hacia envasado o granel","Analizar la calidad","Destilar el aceite base"],1,"Bases y aditivos se mezclan, pasan a almacenamiento y el manifold distribuye a envases o camión.","Lubricantes, diap. 4, 6–7"],
+// ---- ENERGÍA ----
+["ener","¿Por qué se usa destilación al VACÍO en la refinería?",["Para aumentar la temperatura de ebullición","Para reducir la temperatura de ebullición necesaria del residuo atmosférico","Para craquear moléculas","Para eliminar azufre"],1,"A menor presión, los pesados hierven a menor temperatura y no se degradan.","Refinación de petróleo, diap. 4–13"],
+["ener","¿Qué diferencia a la destilación del craqueo?",["Ninguna","La destilación separa por volatilidad; el craqueo rompe moléculas","El craqueo separa por densidad","La destilación produce nuevas moléculas"],1,"Separar ≠ transformar. Reformado modifica estructuras; hidrotratamiento elimina contaminantes por reacción.","Refinación; práctica, preg. 9"],
+["ener","En una planta fotovoltaica, ¿qué hace el inversor?",["Eleva la tensión alterna","Convierte corriente continua en alterna","Almacena energía","Concentra la radiación"],1,"Módulo → DC → inversor → AC → transformador (cambia tensión) → red.","Energía solar, diap. 5–10"],
+["ener","¿Qué tipo de radiación necesita una central termosolar de concentración (CSP)?",["Solo difusa","Directa","Directa y difusa por igual","Infrarroja reflejada del suelo"],1,"Concentrar con heliostatos requiere radiación directa; la FV aprovecha directa y difusa.","Energía solar, diap. 12–13"],
+["ener","¿Qué almacena el sistema de sales fundidas de una CSP?",["Energía eléctrica","Energía térmica","Hidrógeno","Agua a presión"],1,"Las sales guardan calor para generar vapor después; las baterías guardan energía eléctrica.","Energía solar"],
+["ener","Relé e interruptor en el sistema eléctrico:",["Son lo mismo","El relé detecta la condición y ordena el disparo; el interruptor realiza la interrupción","El interruptor detecta fallas y el relé corta","Ambos transforman la tensión"],1,"Detectar/ordenar (relé) vs. interrumpir efectivamente (interruptor).","Sistema eléctrico nacional, diap. 3–15"],
+["ener","Una central de 50 MW opera a potencia constante durante 3 h. ¿Cuánta energía entrega?",["50 MWh","150 MWh","16,7 MWh","150 MW"],1,"E = P·t = 50 MW × 3 h = 150 MWh. MW es potencia; MWh es energía.","Sistema eléctrico; apuntes de energía"],
+["ener","Un sistema BESS (baterías) es…",["Una fuente primaria de energía","Un sistema que almacena y desplaza energía, no una fuente primaria","Una turbina eólica","Un transformador"],1,"Almacena energía generada por otras fuentes para usarla en otro momento.","Centrales renovables, diap. 4–13"],
+// ---- TECNOLOGÍA ----
+["tec","En la fabricación de chips, ¿qué hace el dopaje?",["Agrega pistas de cobre","Modifica las propiedades eléctricas del silicio","Define el patrón con luz","Corta la oblea"],1,"Litografía define el patrón; grabado retira material; dopaje cambia propiedades eléctricas; el cobre forma interconexiones.","Exposición de semiconductores, págs. 3–17"],
+["tec","¿Qué reacción del horno de arco produce silicio según la exposición?",["Si + O₂ → SiO₂","SiO₂ + 2C → Si + 2CO","SiCl₄ → Si + 2Cl₂","SiO₂ + H₂ → Si + H₂O"],1,"La sílice se reduce con carbono; salen silicio y monóxido de carbono.","Semiconductores, pág. 3–5"],
+["tec","10 kWh por kg de silicio equivalen a…",["10 MJ/kg","3,6 MJ/kg","36 MJ/kg","360 MJ/kg"],2,"1 kWh = 3,6 MJ, por lo tanto 10 kWh = 36 MJ.","Semiconductores, pág. 8"],
+["tec","El rendimiento de una oblea se calcula como…",["Chips fabricados / chips buenos","Chips buenos / chips fabricados","Obleas buenas / chips","Chips buenos / horas"],1,"Rendimiento = buenos/fabricados, con la misma base de conteo.","Semiconductores"],
+["tec","El OEE se calcula como…",["Disponibilidad + rendimiento + calidad","Disponibilidad × rendimiento × calidad","Promedio de las tres","Calidad / disponibilidad"],1,"Se multiplican las tres fracciones. Sumarlas es un error típico.","IA en la línea de producción, diap. 13"],
+["tec","Clasifica: «pronóstico de que una bomba fallará la próxima semana».",["Analítica descriptiva","Analítica predictiva","Analítica prescriptiva","Gobernanza de datos"],1,"Descriptiva: qué pasó. Predictiva: qué puede pasar. Prescriptiva: qué acción conviene.","CCU Quilicura, diap. 3–13"],
+["tec","Clasifica: «recomendación de bajar la velocidad de la línea 2 para reducir rechazos».",["Descriptiva","Predictiva","Prescriptiva","Metadatos"],2,"Recomienda una acción: es prescriptiva.","CCU Quilicura"],
+["tec","En una planta, ¿qué diferencia hay entre flujo material y flujo de datos?",["Ninguna","El material es materia que entra y sale; los datos son mediciones y registros que describen o controlan la operación","Los datos tienen masa","El flujo material solo existe en minería"],1,"Botellas y rechazos son corrientes físicas; alarmas e indicadores son información.","IA en la línea; práctica, preg. 18"],
+["tec","¿Por qué un sensor descalibrado es un problema de gobernanza de datos?",["Porque consume energía","Porque puede generar alertas sofisticadas pero equivocadas: la calidad del dato manda","Porque cambia el producto","No es un problema"],1,"Sin calidad, metadatos y linaje, la analítica entrega conclusiones erradas.","CCU Quilicura"],
+["tec","En un TOS de contenedores, ¿qué evita despachar dos veces el mismo contenedor?",["El color del contenedor","Folio único, estado y posición consistentes con el inventario y confirmación de salida","El peso","La hora de llegada"],1,"El contenedor físico y su registro son distintos; la consistencia de estados evita duplicados.","TOS CCTI, diap. 6–13"],
+["tec","La omnicanalidad en atención de clientes significa…",["Usar inteligencia artificial","Conservar el contexto del cliente entre canales","Atender solo por WhatsApp","Derivar todo a humanos"],1,"Omnicanalidad no es sinónimo de IA.","IA en Call Center, diap. 9–13"],
+// ---- BALANCES ----
+["bal","Un secadero retira 10.000 kg/h de agua; la alimentación tiene 10 % de sólidos y el producto 90 %. ¿Cuál es la alimentación F?",["10.000 kg/h","11.250 kg/h","1.250 kg/h","90.000 kg/h"],1,"F = P + V y 0,10F = 0,90P ⇒ F = 10.000/(1 − 0,10/0,90) = 11.250 kg/h; P = 1.250 kg/h.","Balances de masa – ejercicios resueltos, diap. 3–5"],
+["bal","Con los datos del secadero de clase, ¿cuánto producto sale al día (24 h)?",["1.250 kg/día","30.000 kg/día","270.000 kg/día","10.000 kg/día"],1,"1.250 kg/h × 24 h = 30.000 kg/día (y la alimentación 270.000 kg/día).","Ejercicios resueltos, diap. 3–5"],
+["bal","Si en el secadero se duplica el agua retirada (20.000 kg/h) con las mismas composiciones, ¿qué pasa?",["F y P se mantienen","F y P se duplican","Solo P se duplica","F se reduce a la mitad"],1,"El sistema es lineal: F = 22.500 y P = 2.500 kg/h.","Práctica, preg. 26"],
+["bal","Flotación con leyes de cabeza 1 %, concentrado 20 % y cola 0,1 %. ¿Cuál es la recuperación metalúrgica?",["4,52 %","20 %","≈ 90,45 %","99,9 %"],2,"C/A = (a − r)/(c − r) = 0,9/19,9 = 4,52 % (en peso). Recuperación = C·c/(A·a) = 0,0452·20/1 ≈ 90,45 %.","Balances de masa – Flotación, diap. 37"],
+["bal","¿La recuperación en peso y la recuperación metalúrgica son lo mismo?",["Sí","No: la de peso es C/A; la metalúrgica es el metal del concentrado sobre el metal alimentado","Solo si la ley es 1 %","Sí, si se expresan en %"],1,"Con los datos de clase: 4,52 % en peso vs 90,45 % de cobre.","Flotación; práctica, preg. 22"],
+["bal","En un balance con reacción química, ¿qué se conserva siempre?",["Los moles totales","La masa total","Los moles de cada especie","La composición"],1,"La masa total se conserva; los moles y cada especie pueden cambiar con la reacción.","U4.1 Balance con reacción"],
+["bal","Para producir 1.480 kg/h de dietil éter (PM 74) con 2 C₂H₅OH → éter + H₂O, ¿cuánto etanol se consume?",["20 kmol/h","40 kmol/h (1.840 kg/h)","80 kmol/h","1.480 kg/h"],1,"ξ = 1.480/74 = 20 kmol/h; etanol consumido = 2ξ = 40 kmol/h = 1.840 kg/h.","Ejercicios resueltos, diap. 25–40"],
+["bal","Entalpía de 100 mol/h de agua líquida de 10 °C a 50 °C con Cp = 18 cal/(mol·K):",["1.800 cal/h","72.000 cal/h","90.000 cal/h","7.200 cal/h"],1,"Ḣ = ṅ·Cp·ΔT = 100 × 18 × 40 = 72.000 cal/h.","ENERGÍA, diap. 36"],
+["bal","Para llevar agua líquida de 10 °C a vapor a 150 °C (1 atm), el cálculo debe…",["Usar un solo Cp de 10 a 150 °C","Dividir el camino: calentar líquido a 100 °C, vaporizar y sobrecalentar el vapor","Ignorar el cambio de fase","Usar solo el calor latente"],1,"162.000 + 972.000 + 43.500 = 1.177.500 cal/h.","ENERGÍA, diap. 35–39"],
+["bal","Una máquina de 2 kW funciona 5 h. ¿Cuánta energía consume?",["10 kW","10 kWh = 36 MJ","2,5 kWh","7 kWh"],1,"E = 2 kW × 5 h = 10 kWh = 36 MJ. kW es potencia; kWh es energía.","Práctica, preg. 24"],
+["bal","¿Por qué una matriz de balances puede ser singular aunque tenga tantas filas como incógnitas?",["Porque hay demasiadas incógnitas","Porque hay ecuaciones dependientes, como un balance total que es la suma de los de componentes","Porque Excel no invierte matrices","Porque las unidades son distintas"],1,"Contar ecuaciones no demuestra independencia.","Práctica, preg. 28; Ejercicios resueltos diap. 15, 38"],
+["bal","En Excel en español, ¿qué funciones resuelven x = A⁻¹·b?",["SUMA y PROMEDIO","MINVERSA y MMULT","BUSCARV e INDICE","SI y Y"],1,"MINVERSA invierte la matriz y MMULT la multiplica por el vector b.","Ejercicios resueltos, diap. 15 y 38"],
+["bal","En una celda formateada como porcentaje escribes «20» en vez de «20 %». ¿Qué valor usa Excel?",["20 %","0,20","2.000 %","Error"],2,"«20» en una celda de porcentaje equivale a 2.000 %. Escribe 20 % o 0,20.","Apuntes de cálculos en Excel"],
+// ---- SIMULADORES ----
+["sim","En la planta de dietil éter con reciclo, la conversión por paso se define como…",["(n_et⁸ − n_et⁵)/n_et⁸","n_et⁵/n_et⁸","(n_et² − n_et⁷)/n_et²","éter producido / etanol fresco"],0,"Es el etanol que reacciona en una pasada respecto del que entra al reactor (corriente 8).","Actividad 4; Certamen 3"],
+["sim","Con producción fija de éter, si sube la conversión por paso del reactor…",["Aumenta el etanol fresco que se compra","El etanol fresco no cambia, pero baja el reciclo y la carga interna del reactor","Aumenta el reciclo","Baja la producción"],1,"Gracias al reciclo todo el etanol termina reaccionando; X cambia el tamaño interno de la planta (85 %: 353 kg/h de reciclo; 95 %: 105 kg/h).","Simulador del Certamen 3"],
+["sim","¿Por qué la conversión es la «ecuación adicional independiente» del problema con reciclo?",["Porque reemplaza al balance de masa","Porque sin ella el reciclo queda indeterminado: los balances globales no fijan cuánto etanol recircula","Porque es más fácil","Porque elimina el agua"],1,"Los balances globales fijan las alimentaciones frescas; la conversión fija el reciclo.","Actividad 4, hint del enunciado"],
+["sim","¿Qué simulador de procesos es de código abierto y gratuito?",["Aspen HYSYS","CHEMCAD","DWSIM","Aspen Plus"],2,"DWSIM es libre y compatible con CAPE-OPEN; Aspen y CHEMCAD son comerciales.","Certamen 3, parte C"],
+["sim","Una desventaja típica de Aspen HYSYS es…",["No tiene base termodinámica","Licencia muy cara y curva de aprendizaje alta","No permite simulación dinámica","Solo funciona en Linux"],1,"Es el estándar en petróleo, gas y química, pero es costoso y exigente de aprender.","Certamen 3, parte C"],
+["sim","Al pasar un simulador de Excel a una app, ¿cómo se comprueba que la app calcula bien?",["Confiando en la IA que la generó","Comparando celda a celda los resultados de la app con los del Excel y revisando que los balances cierren","Mirando si los gráficos se ven bien","Probando un solo valor"],1,"En el certamen se verificó diferencia 0,0 kg/h en las 32 celdas de flujo y residuos de balance ≈ 0.","Certamen 3, parte B"],
+];
+
+const LETRAS = ["A","B","C","D"];
+let prog = JSON.parse(localStorage.getItem("pi2-prog") || "{}"); // id -> {ok, fail}
+let cola = [], i = 0, aciertos = 0, modo = "todas", temaSel = null, respondida = false;
+
+const id = q => q[0] + "|" + q[1].slice(0, 40);
+const dominada = q => (prog[id(q)] || {}).ok >= 1 && !((prog[id(q)] || {}).ultimaMal);
+const mezclar = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+
+function guardar(){ localStorage.setItem("pi2-prog", JSON.stringify(prog)); stats(); }
+function stats(){
+  const dom = P.filter(dominada).length;
+  sTot.textContent = P.length; sDom.textContent = dom; sPct.textContent = Math.round(100 * dom / P.length) + " %";
+}
+function pintarTemas(){
+  temas.innerHTML = "";
+  for (const [k, t] of Object.entries(TEMAS)) {
+    const qs = P.filter(q => q[0] === k), d = qs.filter(dominada).length;
+    const el = document.createElement("div");
+    el.className = "tema"; el.style.setProperty("--c", t.c);
+    el.innerHTML = `<div class="ic">${t.ic}</div><h3>${t.n}</h3><small>${qs.length} preguntas · ${d} dominadas</small><div class="barra"><i style="width:${100 * d / qs.length}%"></i></div>`;
+    el.onclick = () => empezar("tema", k);
+    temas.appendChild(el);
+  }
+  stats();
+}
+function empezar(m, tema){
+  modo = m; temaSel = tema || null;
+  let base = P;
+  if (m === "tema") base = P.filter(q => q[0] === tema);
+  if (m === "falladas") { base = P.filter(q => (prog[id(q)] || {}).ultimaMal); if (!base.length) { alert("¡No tienes preguntas falladas pendientes!"); return; } }
+  cola = mezclar(base); if (m === "rapida") cola = cola.slice(0, 15);
+  i = 0; aciertos = 0;
+  inicio.style.display = "none"; fin.style.display = "none"; quiz.style.display = "block";
+  mostrar(); window.scrollTo({top: 0, behavior: "smooth"});
+}
+function mostrar(){
+  const q = cola[i], t = TEMAS[q[0]]; respondida = false;
+  document.querySelector(".card").style.setProperty("--c", t.c);
+  qTema.textContent = t.ic + " " + t.n; qTema.style.background = t.c;
+  qNum.textContent = (i + 1) + " / " + cola.length; qProg.style.width = (100 * i / cola.length) + "%";
+  qTexto.textContent = q[1]; qExp.style.display = "none"; qSig.disabled = true;
+  const orden = mezclar([0, 1, 2, 3].slice(0, q[2].length));
+  qOps.innerHTML = "";
+  orden.forEach((o, k) => {
+    const b = document.createElement("button"); b.className = "op"; b.dataset.o = o;
+    b.innerHTML = `<span class="l">${LETRAS[k]}</span>${q[2][o]}`;
+    b.onclick = () => responder(o); qOps.appendChild(b);
+  });
+}
+function responder(o){
+  if (respondida) return; respondida = true;
+  const q = cola[i], bien = o === q[3], r = prog[id(q)] || {ok: 0, fail: 0};
+  if (bien) { aciertos++; r.ok++; r.ultimaMal = false; } else { r.fail++; r.ultimaMal = true; }
+  prog[id(q)] = r; guardar();
+  [...qOps.children].forEach(b => { b.disabled = true; const v = +b.dataset.o;
+    if (v === q[3]) b.classList.add("ok"); else if (v === o) b.classList.add("mal"); });
+  qExp.innerHTML = (bien ? "✅ <b>¡Correcto!</b> " : "❌ <b>No.</b> ") + q[4] + `<span class="f">📚 Fuente: ${q[5]}</span>`;
+  qExp.style.display = "block"; qSig.disabled = false; qSig.focus();
+}
+function siguiente(){
+  if (++i < cola.length) return mostrar();
+  quiz.style.display = "none"; fin.style.display = "block";
+  const pct = Math.round(100 * aciertos / cola.length), col = pct >= 80 ? "#10B981" : pct >= 55 ? "#F59E0B" : "#EF4444";
+  fAnillo.style.background = `conic-gradient(${col} ${pct * 3.6}deg,#E2E8F0 0)`; fPct.textContent = pct + " %";
+  fTxt.textContent = `${aciertos} de ${cola.length} correctas. ` + (pct >= 80 ? "¡Muy bien! 🎉" : pct >= 55 ? "Vas bien: repasa las falladas." : "Repasa las explicaciones y vuelve a intentarlo.");
+}
+function volver(){ quiz.style.display = "none"; fin.style.display = "none"; inicio.style.display = "block"; pintarTemas(); }
+function confirmarReinicio(){ return confirm("¿Borrar todo tu progreso?"); }
+function reiniciar(){ prog = {}; guardar(); pintarTemas(); }
+document.addEventListener("keydown", e => {
+  if (quiz.style.display !== "block") return;
+  const k = LETRAS.indexOf(e.key.toUpperCase());
+  if (k >= 0 && !respondida && qOps.children[k]) qOps.children[k].click();
+  if (e.key === "Enter" && respondida) siguiente();
+});
+pintarTemas();
+</script>
+</body>
+</html>
