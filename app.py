@@ -107,6 +107,7 @@ def mover_tour(destino):
         return
     paso = max(0, min(destino, len(PASOS_TOUR) - 1))
     st.session_state["tour_paso"] = paso
+    st.session_state["tour_minimizado"] = False
     st.session_state["seccion_activa"] = SECCIONES[PASOS_TOUR[paso][0]]
 
 
@@ -287,20 +288,51 @@ with st.expander("📖 Qué significa cada resultado y cómo usar las pestañas"
 """)
 
 
+def alternar_panel_tour(campo):
+    st.session_state[campo] = not st.session_state.get(campo, False)
+
+
 if "tour_paso" in st.session_state:
     paso = st.session_state["tour_paso"]
     _, titulo_paso, explicacion_paso = PASOS_TOUR[paso]
-    with st.container(border=True):
-        st.markdown(f"### 📍 Tour · {titulo_paso}")
-        st.progress((paso + 1) / len(PASOS_TOUR), text=f"Paso {paso + 1} de {len(PASOS_TOUR)}")
-        st.info(explicacion_paso)
-        anterior, siguiente, salir = st.columns(3)
-        anterior.button("← Anterior", on_click=mover_tour, args=(paso - 1,), disabled=paso == 0)
-        ultimo = paso == len(PASOS_TOUR) - 1
-        siguiente.button("Terminar tour ✓" if ultimo else "Siguiente →", type="primary",
-                         on_click=mover_tour, args=(None if ultimo else paso + 1,))
-        salir.button("Salir del tour", on_click=mover_tour, args=(None,))
-    st.caption("La sección de este paso se abre abajo. Tus entradas se conservan; puedes probar los controles mientras lees.")
+    minimizado = st.session_state.get("tour_minimizado", False)
+    izquierda = st.session_state.get("tour_izquierda", False)
+    lado = "left: 1rem; right: auto;" if izquierda else "right: 1rem; left: auto;"
+    st.markdown(f"""
+<style>
+.st-key-tour_flotante {{
+    position: fixed !important; bottom: 1rem; {lado}
+    width: min(420px, calc(100vw - 2rem)) !important;
+    max-height: calc(100dvh - 6rem); overflow-y: auto;
+    z-index: 999990; background: #ffffff; color: #0f172a;
+    border: 2px solid #4f46e5 !important; border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(15,23,42,.28); padding: 1rem;
+}}
+.st-key-tour_flotante p {{font-size: 1rem; line-height: 1.5; color: #0f172a;}}
+.st-key-tour_flotante h4 {{margin: 0; color: #312e81;}}
+.st-key-tour_flotante button {{min-height: 2.4rem;}}
+@media (max-width: 600px) {{
+    .st-key-tour_flotante {{max-height: 52dvh; bottom: .5rem;}}
+}}
+</style>
+""", unsafe_allow_html=True)
+    with st.container(key="tour_flotante", border=True):
+        st.markdown(f"#### 📍 {titulo_paso}")
+        reducir, mover, cerrar = st.columns(3)
+        reducir.button("Ampliar" if minimizado else "Minimizar", key="tour_reducir",
+                       on_click=alternar_panel_tour, args=("tour_minimizado",))
+        mover.button("A la derecha →" if izquierda else "← A la izquierda", key="tour_mover",
+                     on_click=alternar_panel_tour, args=("tour_izquierda",))
+        cerrar.button("Cerrar ×", key="tour_cerrar", on_click=mover_tour, args=(None,))
+        if not minimizado:
+            st.progress((paso + 1) / len(PASOS_TOUR), text=f"Paso {paso + 1} de {len(PASOS_TOUR)}")
+            st.markdown(explicacion_paso)
+            anterior, siguiente = st.columns(2)
+            anterior.button("← Anterior", on_click=mover_tour, args=(paso - 1,), disabled=paso == 0)
+            ultimo = paso == len(PASOS_TOUR) - 1
+            siguiente.button("Terminar ✓" if ultimo else "Siguiente →", type="primary",
+                             on_click=mover_tour, args=(None if ultimo else paso + 1,))
+            st.caption("Puedes desplazar la página y cambiar controles mientras lees. Mueve o minimiza esta guía si tapa algo.")
 
 seccion_activa = st.radio("Explora el simulador", SECCIONES, horizontal=True, key="seccion_activa")
 
