@@ -71,6 +71,7 @@ def df_tabla(d: dict, pct: bool) -> pd.DataFrame:
 # ---------------- Entradas ----------------
 with st.sidebar:
     st.markdown("## ⚙️ Panel de control")
+    st.caption("Cambia un valor a la vez: los resultados se actualizan automáticamente, sin botón de calcular.")
     subido = st.file_uploader("Cargar entradas desde un Excel del simulador", type="xlsx")
     try:
         base = leer_excel(subido if subido else EXCEL)
@@ -78,19 +79,29 @@ with st.sidebar:
     except Exception as e:
         base, origen = Parametros(), f"valores de clase ({e})"
     st.caption(f"Valores iniciales: **{origen}**")
+    st.caption("Cargar un Excel es opcional. Ya está cargado el caso base del trabajo.")
     st.markdown("### 🏭 Producción y reactor")
     prod = st.number_input("Dietil éter producido, corriente 3 (kg/h)", 1.0, 100000.0, base.eter_kg_h, 10.0)
+    st.caption('Es la meta de producción, no la cantidad de etanol que compras. kg/h significa kilogramos por hora. El caso base fabrica 1.480 kg de éter cada hora.')
     conv = st.slider("Conversión por paso X (%)", 1.0, 100.0, base.conversion * 100, 0.5)
+    st.caption('Porcentaje del etanol que reacciona en una pasada por el reactor. A 85 %, reaccionan 85 de cada 100 moles; el resto se separa y vuelve como reciclo.')
     st.markdown("### 🧪 Composiciones (% en peso)")
     w2 = st.slider("Etanol en alimentación fresca (2)", 50.0, 100.0, base.etanol_fresco * 100, 0.5)
+    st.caption('Es la pureza del etanol que compras. Al 95 % en peso, cada 100 kg de solución contienen 95 kg de etanol y 5 kg de agua.')
     w7 = st.slider("Etanol en el reciclo (7)", 50.0, 100.0, base.etanol_reciclo * 100, 0.5)
+    st.caption('Es la pureza de la mezcla recuperada que vuelve a entrar. Al 92 %, cada 100 kg contienen 92 kg de etanol y 8 kg de agua.')
     w1 = st.slider("Ácido sulfúrico de entrada (1)", 51.0, 100.0, base.acido_entrada * 100, 0.5)
+    st.caption('Concentración del ácido fresco que ingresa por la corriente 1. Al 93 %, cada 100 kg contienen 93 kg de ácido y 7 kg de agua.')
     w4 = st.slider("Ácido sulfúrico de salida (4)", 1.0, 99.0, base.acido_salida * 100, 0.5)
+    st.caption('Concentración requerida del ácido que sale diluido por la corriente 4. Al 50 %, contiene igual masa de ácido y de agua. Debe ser menor que la concentración de entrada.')
     st.markdown("### 💲 Supuestos económicos")
     st.caption("No vienen del enunciado: son supuestos editables para comparar escenarios.")
     c_rec = st.number_input("Procesar 1 kg recirculado (US$/kg)", 0.0, 10.0, 0.02, 0.01)
+    st.caption('Costo supuesto de separar y bombear cada kilogramo de mezcla recirculada. No incluye el costo adicional de mejorar la conversión del reactor.')
     c_et = st.number_input("Etanol fresco (US$/kg)", 0.0, 10.0, 0.80, 0.05)
-    c_ac = st.number_input("Ácido sulfúrico 93 % (US$/kg)", 0.0, 10.0, 0.15, 0.01)
+    st.caption('Precio supuesto por kilogramo de solución de etanol fresco comprada, con la pureza seleccionada.')
+    c_ac = st.number_input("Solución de ácido fresco (US$/kg)", 0.0, 10.0, 0.15, 0.01)
+    st.caption('Precio supuesto por kilogramo de solución de ácido comprada. El valor de referencia corresponde al ácido al 93 %; ajústalo si cambias su pureza.')
 
 p = Parametros(prod, conv / 100, w2 / 100, w1 / 100, w4 / 100, w7 / 100)
 
@@ -199,6 +210,36 @@ def svg_planta() -> str:
 <text x="742" y="30" font-size="11" fill="#475569">Producto: dietil éter</text>
 <text x="1100" y="186" font-size="11" fill="#475569">Ácido diluido</text>
 </svg>"""
+
+
+st.info("**Empieza aquí:** deja la producción en 1.480 kg/h y cambia solo la conversión de 85 a 95 %. "
+        "El reciclo baja aproximadamente de 352,9 a 105,3 kg/h, manteniendo las purezas del caso base. "
+        "Se necesita recircular menos para fabricar la misma cantidad de éter.")
+with st.expander("📖 Qué significa cada resultado y cómo usar las pestañas", expanded=True):
+    st.markdown("""
+**Izquierda: lo que eliges. Arriba: lo que calcula la planta.** Las cifras son cantidades por hora en estado estacionario; la animación muestra el recorrido, no una evolución en el tiempo.
+
+| Resultado | Cómo interpretarlo |
+|---|---|
+| **Etanol fresco · m2** | Solución de etanol que debes comprar por hora, incluida el agua que contiene. |
+| **Ácido fresco · m1** | Solución de ácido sulfúrico que debe ingresar por hora. |
+| **Reciclo · m7** | Mezcla recuperada de etanol y agua que vuelve al proceso; no es una compra adicional. |
+| **Carga al reactor · m8** | Etanol fresco más reciclo. El ácido entra por la corriente 1, por separado: la alimentación total al reactor es m1 + m8. |
+| **Costo variable** | Compra de etanol + compra de ácido + procesamiento del reciclo, según los precios supuestos. No incluye inversión, todos los gastos ni el costo de mejorar el reactor. |
+
+**Qué puedes explorar en cada pestaña:**
+
+- **Planta en vivo:** sigue las flechas y los números de las corrientes. Mezclar junta materiales; el reactor transforma etanol en éter y agua; los separadores recuperan producto y etanol.
+- **Flujos (Sankey):** sigue cada componente; el ancho representa la cantidad que circula.
+- **Escenarios y decisión:** compara conversiones manteniendo la misma meta de producción y purezas. Menos reciclo reduce la carga de separación y bombeo; el gráfico de costos no determina por sí solo la conversión óptima.
+- **Tablas:** columnas = corrientes, filas = componentes. kg/h mide masa; kmol/h mide cantidad de sustancia; % en peso y % molar expresan composiciones distintas.
+- **Verificación:** un residuo cercano a cero indica que los balances cierran. No demuestra que las condiciones sean óptimas o que una planta real alcance esa conversión. Aquí también puedes descargar los resultados en Excel.
+- **Cómo se hizo:** consulta la plataforma, el procedimiento y las ecuaciones usadas.
+
+**Números del diagrama:** 1 ácido fresco · 2 etanol fresco · 3 éter producido · 4 ácido diluido · 5 salida del reactor · 6 salida del primer separador hacia el segundo · 7 reciclo · 8 mezcla de etanol fresco y reciclo.
+
+**Dos pruebas sencillas:** sube la conversión para ver bajar el reciclo; después vuelve al 85 % y aumenta la producción para ver crecer los flujos necesarios. Cambia un control a la vez para entender su efecto.
+""")
 
 
 tab_planta, tab_sankey, tab_esc, tab_tablas, tab_ver, tab_info = st.tabs(
