@@ -129,7 +129,7 @@ kpis = [
     ("#10B981", "Etanol fresco · m2", f"{fmt(tot[2])} kg/h", f"pureza {w2:.1f} %"),
     ("#F59E0B", "Ácido fresco · m1", f"{fmt(tot[1])} kg/h", f"sale diluido a {w4:.0f} %"),
     ("#EF4444", "Reciclo · m7", f"{fmt(tot[7])} kg/h", f"{100 * tot[7] / tot[2]:.1f} % del etanol fresco"),
-    ("#6366F1", "Carga al reactor · m8", f"{fmt(tot[8])} kg/h", f"salida reactor {fmt(tot[5])} kg/h"),
+    ("#6366F1", "Etanol + reciclo al reactor · m8", f"{fmt(tot[8])} kg/h", f"salida reactor {fmt(tot[5])} kg/h"),
     ("#0EA5E9", "Costo variable", f"US$ {fmt(costo, 0)}/h", "✅ balance cerrado" if v["ok"] else "❌ balance no cierra"),
 ]
 st.markdown('<div class="kpis">' + "".join(
@@ -246,11 +246,17 @@ tab_planta, tab_sankey, tab_esc, tab_tablas, tab_ver, tab_info = st.tabs(
     ["🏭 Planta en vivo", "🔀 Flujos (Sankey)", "📈 Escenarios y decisión", "📋 Tablas", "✅ Verificación", "ℹ️ Cómo se hizo"])
 
 with tab_planta:
+    st.info("Sigue las flechas: el etanol fresco (2) se une al reciclo (7), formando la mezcla (8). "
+            "El ácido entra aparte (1). En el reactor se forman éter y agua; los separadores recuperan "
+            "el éter (3), retiran ácido diluido (4) y devuelven el etanol sin reaccionar (7). "
+            "La animación muestra el recorrido del material, no una planta evolucionando en el tiempo.")
     st.markdown(svg_planta(), unsafe_allow_html=True)
     st.markdown('<div class="leyenda">' + "".join(f'<span><i style="background:{COLOR[c]}"></i>{c}</span>' for c in COMPONENTES)
                 + '<span>· El grosor de cada cañería es proporcional al flujo; la barra bajo cada número es su composición en peso.</span></div>',
                 unsafe_allow_html=True)
     st.markdown("#### Composición de cada corriente")
+    st.caption("Cada círculo representa una corriente: el número central es su caudal total en kg/h "
+               "y los sectores indican cuántos kilogramos de cada componente hay por cada 100 kg de mezcla.")
     cols = st.columns(4)
     for i, c in enumerate([1, 2, 5, 6, 7, 8, 4, 3]):
         with cols[i % 4]:
@@ -264,6 +270,10 @@ with tab_planta:
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
 with tab_sankey:
+    st.info("Lee de izquierda a derecha. Cada color representa un componente y el ancho de la banda "
+            "indica su caudal en kg/h. Pasa el cursor para ver el valor exacto. El etanol se transforma "
+            "en éter y agua en el reactor. El reciclo aparece en dos extremos para dibujar su regreso: "
+            "es la misma corriente 7, no dos alimentaciones nuevas.")
     st.markdown("#### ¿Por dónde viaja cada componente?")
     nodos = ["Etanol fresco (2)", "Ácido fresco (1)", "Mezcla", "Reactor", "Separador 1", "Separador 2",
              "Éter producto (3)", "Ácido diluido (4)", "♻ Reciclo que vuelve (7)", "♻ Reciclo a recircular (7)"]
@@ -302,6 +312,9 @@ with tab_sankey:
                 unsafe_allow_html=True)
 
 with tab_esc:
+    st.info(f"Aquí mantenemos la producción en {fmt(prod)} kg/h de éter y las mismas purezas. "
+            "Solo cambiamos qué proporción del etanol reacciona en cada pasada. "
+            "Más conversión significa menos etanol sin reaccionar y, por tanto, menos mezcla que recuperar y recircular.")
     xs = sorted(set([x / 100 for x in range(50, 101, 5)] + [p.conversion]))
     esc = pd.DataFrame(escenarios(p, xs))
     esc["Costo variable (US$/h)"] = (esc["Reciclo m7 (kg/h)"] * c_rec + esc["Etanol fresco m2 (kg/h)"] * c_et
@@ -309,7 +322,7 @@ with tab_esc:
     g1, g2, g3 = st.columns(3)
     for col, val, tit, maxv, colr in [(g1, conv, "Conversión por paso (%)", 100, "#4F46E5"),
                                       (g2, 100 * tot[7] / tot[2], "Reciclo / etanol fresco (%)", 110, "#EF4444"),
-                                      (g3, tot[8], "Carga al reactor (kg/h)", float(esc["Alim. reactor m8 (kg/h)"].max()), "#0EA5E9")]:
+                                      (g3, tot[8], "Etanol + reciclo · m8 (kg/h)", float(esc["Alim. reactor m8 (kg/h)"].max()), "#0EA5E9")]:
         with col:
             fig = go.Figure(go.Indicator(mode="gauge+number", value=val, title=dict(text=tit, font_size=14),
                                          number=dict(valueformat=",.1f", font=dict(size=30, color="#0F172A")),
@@ -319,16 +332,40 @@ with tab_esc:
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
     st.markdown("#### Compara tres escenarios de conversión")
-    e = {x: escenarios(p, [x])[0] for x in (0.70, p.conversion, 0.95)}
+    st.markdown("**Cómo leer las tarjetas:** conversión = porcentaje del etanol que reacciona por pasada; "
+                "reciclo = mezcla recuperada que vuelve; carga m8 = etanol fresco + reciclo. "
+                "El ácido entra por la corriente 1 y se suma aparte para obtener toda la alimentación del reactor.")
+    comparaciones = [("Referencia 70 %", 0.70), ("Tu selección actual", p.conversion), ("Referencia 95 %", 0.95)]
     cs = st.columns(3)
-    for col, (x, d), grad in zip(cs, e.items(), ["#F97316,#EF4444", "#4F46E5,#7C3AED", "#059669,#10B981"]):
+    for col, (nombre, x), grad in zip(cs, comparaciones, ["#F97316,#EF4444", "#4F46E5,#7C3AED", "#059669,#10B981"]):
+        d = escenarios(p, [x])[0]
+        reciclo = d["Reciclo m7 (kg/h)"]
+        carga = d["Alim. reactor m8 (kg/h)"]
         col.markdown(f"""<div class="esc" style="background:linear-gradient(135deg,{grad})">
-          <div class="l">Conversión</div><div class="x">{100 * x:.1f} %</div>
-          <div class="l">Reciclo</div><div style="font-size:1.3rem;font-weight:700">{fmt(d['Reciclo m7 (kg/h)'])} kg/h</div>
-          <div class="l">Carga al reactor</div><div style="font-size:1.3rem;font-weight:700">{fmt(d['Alim. reactor m8 (kg/h)'])} kg/h</div>
+          <div class="l">{nombre}</div>
+          <div class="l">Conversión por pasada</div><div class="x">{fmt(100 * x)} %</div>
+          <div class="l">Mezcla que vuelve · reciclo</div><div style="font-size:1.3rem;font-weight:700">{fmt(reciclo)} kg/h</div>
+          <div class="l">Etanol fresco + reciclo · m8</div><div style="font-size:1.3rem;font-weight:700">{fmt(carga)} kg/h</div>
         </div>""", unsafe_allow_html=True)
+        col.markdown(f"De cada **100 moles de etanol** que entran, reaccionan **{fmt(100 * x)}** "
+                     f"y quedan **{fmt(100 * (1 - x))}** sin reaccionar. Ese etanol se recupera y vuelve con la pureza seleccionada.")
+        col.caption(f"La mezcla que vuelve tiene {fmt(w7)} % de etanol en peso. "
+                    f"Carga m8: {fmt(tot[2])} de etanol fresco + {fmt(reciclo)} de reciclo "
+                    f"= {fmt(carga)} kg/h. Ácido aparte: {fmt(tot[1])} kg/h.")
+    referencia = {x: escenarios(p, [x])[0] for x in (0.70, 0.85, 0.95)}
+    reduccion = 100 * (1 - referencia[0.95]["Reciclo m7 (kg/h)"] / referencia[0.85]["Reciclo m7 (kg/h)"])
+    st.success(f"Qué demuestra la comparación: fabricas los mismos {fmt(prod)} kg/h de éter. "
+               f"Al pasar de 85 % a 95 %, el reciclo baja de {fmt(referencia[0.85]['Reciclo m7 (kg/h)'])} "
+               f"a {fmt(referencia[0.95]['Reciclo m7 (kg/h)'])} kg/h: {fmt(reduccion)} % menos. "
+               f"El etanol fresco permanece en {fmt(tot[2])} kg/h porque, en este modelo sin pérdidas de etanol, "
+               "lo que no reacciona se recupera y termina reaccionando tras volver a circular.")
+    st.caption("Menos circulación reduce el caudal que deben manejar bombas y separadores. "
+               "Para decidir si conviene, falta comparar ese ahorro con el costo de conseguir mayor conversión en el reactor.")
 
     st.markdown("#### Curvas de operación")
+    st.caption("Eje horizontal: conversión por pasada. Eje vertical: caudal en kg/h. "
+               "Cada curva representa una corriente; no se suman entre sí. "
+               "La línea vertical marca tu selección actual. m8 es etanol fresco más reciclo; m5 es toda la salida del reactor.")
     largo = esc.melt("Conversión %", ["Reciclo m7 (kg/h)", "Alim. reactor m8 (kg/h)", "Salida reactor m5 (kg/h)"],
                      var_name="Corriente", value_name="kg/h")
     area = alt.Chart(largo).mark_area(opacity=.18, line=True, point=True, interpolate="monotone").encode(
@@ -339,6 +376,10 @@ with tab_esc:
     regla = alt.Chart(pd.DataFrame({"x": [conv]})).mark_rule(color="#0F172A", strokeDash=[6, 4], size=2).encode(x="x:Q")
     st.altair_chart((area + regla).properties(height=360), use_container_width=True)
 
+    st.markdown("**Costo del gráfico:** compra de etanol fresco + compra de ácido fresco + "
+                "costo supuesto de procesar el reciclo. Los precios se cambian a la izquierda. "
+                "No incluye todos los costos de la planta ni el costo extra de aumentar la conversión; "
+                "la barra más baja no demuestra por sí sola el óptimo económico.")
     a, b = st.columns([1, 1])
     with a:
         costo_c = alt.Chart(esc).mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6).encode(
@@ -357,6 +398,9 @@ with tab_esc:
 </div>""", unsafe_allow_html=True)
 
     st.markdown("#### Sensibilidad a la producción")
+    st.caption("Aquí cambia la cantidad de éter que quieres fabricar, manteniendo tu conversión y purezas. "
+               "Las barras muestran cuánto ácido fresco, etanol fresco y reciclo exige cada producción. "
+               "A diferencia de la comparación anterior, aquí sí aumenta la materia prima al aumentar la producción.")
     filas = []
     for f in [0.6, 0.8, 1.0, 1.2, 1.4]:
         mm = resolver(Parametros(**{**asdict(p), "eter_kg_h": prod * f}))["masa"]
@@ -370,11 +414,21 @@ with tab_esc:
         st.dataframe(esc, use_container_width=True, hide_index=True)
 
 with tab_tablas:
+    st.info("Cada columna es una de las ocho corrientes y cada fila es un componente. "
+            "Busca primero la corriente en el diagrama y después lee su columna. "
+            "kg/h indica masa por hora; kmol/h indica cantidad de sustancia por hora. "
+            "El porcentaje en peso y el porcentaje molar pueden ser distintos porque las moléculas tienen masas diferentes.")
     for titulo, clave, pct, f in [("Tabla 1 — Flujo másico (kg/h)", "masa", False, "{:,.2f}"),
                                   ("Tabla 2 — Flujo molar (kmol/h)", "mol", False, "{:,.4f}"),
                                   ("Tabla 3 — Composición molar (%)", "pct_molar", True, "{:.2f}"),
                                   ("Tabla 4 — Composición en peso (%)", "pct_peso", True, "{:.2f}")]:
         st.markdown(f"#### {titulo}")
+        st.caption({
+            "masa": "Ejemplo: 100 kg/h de etanol significa que pasan 100 kg de etanol cada hora. La fila Total suma todos los componentes de esa corriente.",
+            "mol": "Un kmol equivale a 1.000 moles. Se obtiene dividiendo kg/h por la masa molar en kg/kmol: para etanol, 46; agua, 18; éter, 74; ácido, 98.",
+            "pct_molar": "De cada 100 moles de la corriente, cuántos corresponden a cada componente. Los porcentajes de cada columna suman aproximadamente 100 %.",
+            "pct_peso": "De cada 100 kg de la corriente, cuántos corresponden a cada componente. Por ejemplo, 95 % de etanol en peso significa 95 kg de etanol y 5 kg de agua por cada 100 kg de mezcla.",
+        }[clave])
         df = df_tabla(t[clave], pct)
         sty = df.style.format(f, na_rep="—")
         filas_c = list(COMPONENTES)
@@ -384,6 +438,12 @@ with tab_tablas:
         st.dataframe(sty, use_container_width=True)
 
 with tab_ver:
+    st.info("Esta pestaña comprueba las cuentas. Residuo significa la diferencia que queda al hacer "
+            "el balance de cada componente en cada equipo, considerando la reacción. Debe ser cercano a cero. "
+            "Un valor como 1e-12 es 0,000000000001: una diferencia diminuta de redondeo numérico. "
+            "Cerrado significa que la materia está contabilizada; no demuestra que una planta real alcance esas condiciones.")
+    st.caption("Conversión recalculada: se calcula desde el etanol que entra y sale del reactor, y debe coincidir "
+               "con tu control de conversión. Descarga el Excel para guardar las entradas y resultados actuales.")
     res = pd.DataFrame(v["residuos"], index=COMPONENTES)
     c1, c2, c3 = st.columns(3)
     c1.metric("Residuo máximo", f"{v['max_residuo']:.1e} kg/h")
@@ -401,6 +461,10 @@ with tab_ver:
                        f"resultados_X{conv:.0f}_P{prod:.0f}.xlsx", type="primary")
 
 with tab_info:
+    st.info("El punto de partida es el balance del Excel. Las mismas ecuaciones se escribieron en Python "
+            "para recalcular al mover los controles. Lee las fórmulas así: m indica kg/h de una corriente; "
+            "w es una fracción en peso, por ejemplo 95 % = 0,95; X es la conversión, por ejemplo 85 % = 0,85; "
+            "ξ es el avance de reacción en kmol/h. Los números identifican las corrientes del diagrama.")
     st.markdown("""
 **Plataforma:** Streamlit (Python), publicada como página web con stlite (Streamlit ejecutado en el navegador).
 Gráficos con Plotly y Altair, tablas con pandas y lectura del Excel con openpyxl.
