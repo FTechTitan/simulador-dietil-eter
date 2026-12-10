@@ -68,6 +68,48 @@ def df_tabla(d: dict, pct: bool) -> pd.DataFrame:
     return df
 
 
+SECCIONES = ["🏭 Planta en vivo", "🔀 Flujos (Sankey)", "📈 Escenarios y decisión",
+             "📋 Tablas", "✅ Verificación", "ℹ️ Cómo se hizo"]
+PASOS_TOUR = (
+    (0, "1. Lo que puedes cambiar", "Mira el panel de la izquierda. Producción es cuántos kg de éter quieres fabricar por hora. "
+     "Conversión es qué porcentaje del etanol reacciona en una pasada. Las purezas indican composición en peso. "
+     "Por ahora deja los valores tal como están; el tour no los modifica."),
+    (0, "2. Lo que calcula la planta", "Mira las cinco tarjetas superiores. Etanol fresco y ácido fresco son compras. "
+     "Reciclo es material recuperado que vuelve. La mezcla m8 suma etanol fresco y reciclo; el ácido entra aparte. "
+     "El costo usa los precios supuestos del panel izquierdo."),
+    (0, "3. Sigue el recorrido", "En el diagrama de abajo, empieza por el etanol fresco (2), sigue la mezcla (8) hasta "
+     "el reactor y después los separadores. El éter sale por 3; el ácido diluido por 4. La corriente 7 vuelve a la mezcla. "
+     "El grosor indica caudal y los colores indican componentes."),
+    (2, "4. Entiende los tres escenarios", "Baja hasta las tres tarjetas de colores. A producción y purezas iguales, "
+     "compara 70 %, tu conversión actual y 95 %. Lee la explicación debajo de cada tarjeta. "
+     "Al subir la conversión, reacciona más etanol por pasada y vuelve menos reciclo. La compra de etanol fresco permanece igual."),
+    (2, "5. Haz tu primera prueba", "En el panel izquierdo, cambia solo la conversión de 85 % a 95 %. "
+     "Con los demás valores base, el reciclo baja de 352,9 a 105,3 kg/h. Mira la tarjeta central y las curvas. "
+     "Puedes mover el control durante el tour. Menos reciclo no demuestra por sí solo el menor costo total: falta el costo extra del reactor."),
+    (1, "6. Sigue un componente", "En el Sankey de abajo, sigue una banda verde de etanol y pasa el cursor para ver kg/h. "
+     "El ancho indica cantidad. El reciclo aparece al inicio y al final para dibujar su vuelta: es la misma corriente, "
+     "no una compra adicional. En el reactor el etanol se transforma en éter y agua."),
+    (3, "7. Lee un número en las tablas", "Busca la columna Corriente 7: es el reciclo. En flujo másico, la fila Total "
+     "muestra sus kg/h y las otras filas muestran cuánto corresponde a cada componente. Después mira porcentaje en peso. "
+     "No confundas kg/h con kmol/h ni porcentaje molar con porcentaje en peso."),
+    (4, "8. Comprueba las cuentas", "Mira Estado y Residuo máximo. Cerrado y un residuo casi cero significan que los balances "
+     "cuadran, considerando la reacción. La conversión recalculada debe coincidir con tu control. "
+     "Aquí puedes descargar el Excel con las entradas y resultados que estás viendo."),
+    (5, "9. Ya puedes explorar", "Aquí están el origen del modelo y las ecuaciones. Para seguir estudiando, "
+     "vuelve a Escenarios y cambia una sola entrada a la vez: primero conversión, después producción y luego purezas. "
+     "Pregúntate qué cambia, qué permanece igual y por qué. Puedes repetir este tour cuando quieras."),
+)
+
+
+def mover_tour(destino):
+    if destino is None:
+        st.session_state.pop("tour_paso", None)
+        return
+    paso = max(0, min(destino, len(PASOS_TOUR) - 1))
+    st.session_state["tour_paso"] = paso
+    st.session_state["seccion_activa"] = SECCIONES[PASOS_TOUR[paso][0]]
+
+
 # ---------------- Entradas ----------------
 with st.sidebar:
     st.markdown("## ⚙️ Panel de control")
@@ -118,6 +160,9 @@ try:
 except ValueError as e:
     st.error(f"Entradas inválidas: {e}")
     st.stop()
+
+st.button("📍 Tomar tour", on_click=mover_tour, args=(0,),
+          help="Recorre el simulador en nueve pasos. Puedes volver, avanzar y seguir moviendo los controles.")
 
 t = tablas(r)
 v = verificar(p, r)
@@ -215,7 +260,7 @@ def svg_planta() -> str:
 st.info("**Empieza aquí:** deja la producción en 1.480 kg/h y cambia solo la conversión de 85 a 95 %. "
         "El reciclo baja aproximadamente de 352,9 a 105,3 kg/h, manteniendo las purezas del caso base. "
         "Se necesita recircular menos para fabricar la misma cantidad de éter.")
-with st.expander("📖 Qué significa cada resultado y cómo usar las pestañas", expanded=True):
+with st.expander("📖 Qué significa cada resultado y cómo usar las pestañas", expanded=False):
     st.markdown("""
 **Izquierda: lo que eliges. Arriba: lo que calcula la planta.** Las cifras son cantidades por hora en estado estacionario; la animación muestra el recorrido, no una evolución en el tiempo.
 
@@ -242,10 +287,30 @@ with st.expander("📖 Qué significa cada resultado y cómo usar las pestañas"
 """)
 
 
-tab_planta, tab_sankey, tab_esc, tab_tablas, tab_ver, tab_info = st.tabs(
-    ["🏭 Planta en vivo", "🔀 Flujos (Sankey)", "📈 Escenarios y decisión", "📋 Tablas", "✅ Verificación", "ℹ️ Cómo se hizo"])
+if "tour_paso" in st.session_state:
+    paso = st.session_state["tour_paso"]
+    _, titulo_paso, explicacion_paso = PASOS_TOUR[paso]
+    with st.container(border=True):
+        st.markdown(f"### 📍 Tour · {titulo_paso}")
+        st.progress((paso + 1) / len(PASOS_TOUR), text=f"Paso {paso + 1} de {len(PASOS_TOUR)}")
+        st.info(explicacion_paso)
+        anterior, siguiente, salir = st.columns(3)
+        anterior.button("← Anterior", on_click=mover_tour, args=(paso - 1,), disabled=paso == 0)
+        ultimo = paso == len(PASOS_TOUR) - 1
+        siguiente.button("Terminar tour ✓" if ultimo else "Siguiente →", type="primary",
+                         on_click=mover_tour, args=(None if ultimo else paso + 1,))
+        salir.button("Salir del tour", on_click=mover_tour, args=(None,))
+    st.caption("La sección de este paso se abre abajo. Tus entradas se conservan; puedes probar los controles mientras lees.")
 
-with tab_planta:
+seccion_activa = st.radio("Explora el simulador", SECCIONES, horizontal=True, key="seccion_activa")
+
+# Los resultados descargables incluyen todos los escenarios, estés en la sección que estés.
+xs = sorted(set([x / 100 for x in range(50, 101, 5)] + [p.conversion]))
+esc = pd.DataFrame(escenarios(p, xs))
+esc["Costo variable (US$/h)"] = (esc["Reciclo m7 (kg/h)"] * c_rec + esc["Etanol fresco m2 (kg/h)"] * c_et
+                                 + esc["Ácido fresco m1 (kg/h)"] * c_ac)
+
+if seccion_activa == SECCIONES[0]:
     st.info("Sigue las flechas: el etanol fresco (2) se une al reciclo (7), formando la mezcla (8). "
             "El ácido entra aparte (1). En el reactor se forman éter y agua; los separadores recuperan "
             "el éter (3), retiran ácido diluido (4) y devuelven el etanol sin reaccionar (7). "
@@ -269,7 +334,7 @@ with tab_planta:
                               annotations=[dict(text=f"<b>{fmt(tot[c], 0)}</b><br>kg/h", showarrow=False, font_size=13)])
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
-with tab_sankey:
+if seccion_activa == SECCIONES[1]:
     st.info("Lee de izquierda a derecha. Cada color representa un componente y el ancho de la banda "
             "indica su caudal en kg/h. Pasa el cursor para ver el valor exacto. El etanol se transforma "
             "en éter y agua en el reactor. El reciclo aparece en dos extremos para dibujar su regreso: "
@@ -311,14 +376,10 @@ with tab_sankey:
                 + f'<span>· En el reactor se consumen {fmt(2 * 46 * xi)} kg/h de etanol y se forman {fmt(74 * xi)} kg/h de éter y {fmt(18 * xi)} kg/h de agua.</span></div>',
                 unsafe_allow_html=True)
 
-with tab_esc:
+if seccion_activa == SECCIONES[2]:
     st.info(f"Aquí mantenemos la producción en {fmt(prod)} kg/h de éter y las mismas purezas. "
             "Solo cambiamos qué proporción del etanol reacciona en cada pasada. "
             "Más conversión significa menos etanol sin reaccionar y, por tanto, menos mezcla que recuperar y recircular.")
-    xs = sorted(set([x / 100 for x in range(50, 101, 5)] + [p.conversion]))
-    esc = pd.DataFrame(escenarios(p, xs))
-    esc["Costo variable (US$/h)"] = (esc["Reciclo m7 (kg/h)"] * c_rec + esc["Etanol fresco m2 (kg/h)"] * c_et
-                                     + esc["Ácido fresco m1 (kg/h)"] * c_ac)
     g1, g2, g3 = st.columns(3)
     for col, val, tit, maxv, colr in [(g1, conv, "Conversión por paso (%)", 100, "#4F46E5"),
                                       (g2, 100 * tot[7] / tot[2], "Reciclo / etanol fresco (%)", 110, "#EF4444"),
@@ -413,7 +474,7 @@ with tab_esc:
     with st.expander("Ver tabla de escenarios"):
         st.dataframe(esc, use_container_width=True, hide_index=True)
 
-with tab_tablas:
+if seccion_activa == SECCIONES[3]:
     st.info("Cada columna es una de las ocho corrientes y cada fila es un componente. "
             "Busca primero la corriente en el diagrama y después lee su columna. "
             "kg/h indica masa por hora; kmol/h indica cantidad de sustancia por hora. "
@@ -437,7 +498,7 @@ with tab_tablas:
                           vmax=100 if pct else float(df.loc[filas_c].max().max()))
         st.dataframe(sty, use_container_width=True)
 
-with tab_ver:
+if seccion_activa == SECCIONES[4]:
     st.info("Esta pestaña comprueba las cuentas. Residuo significa la diferencia que queda al hacer "
             "el balance de cada componente en cada equipo, considerando la reacción. Debe ser cercano a cero. "
             "Un valor como 1e-12 es 0,000000000001: una diferencia diminuta de redondeo numérico. "
@@ -460,7 +521,7 @@ with tab_ver:
     st.download_button("⬇️ Descargar los resultados de este escenario (Excel)", salida.getvalue(),
                        f"resultados_X{conv:.0f}_P{prod:.0f}.xlsx", type="primary")
 
-with tab_info:
+if seccion_activa == SECCIONES[5]:
     st.info("El punto de partida es el balance del Excel. Las mismas ecuaciones se escribieron en Python "
             "para recalcular al mover los controles. Lee las fórmulas así: m indica kg/h de una corriente; "
             "w es una fracción en peso, por ejemplo 95 % = 0,95; X es la conversión, por ejemplo 85 % = 0,85; "
